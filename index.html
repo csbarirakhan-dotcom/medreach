@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedReach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">☎</div>
+        <span class="brand-name">MedReach</span>
+      </div>
+      <select id="patientSelect" class="patient-select"></select>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="home">Home</button>
+      <button class="tab" data-tab="meds">Medicines</button>
+      <button class="tab" data-tab="insights">Insights</button>
+      <button class="tab" data-tab="locker">Locker</button>
+    </nav>
+
+    <!-- HOME -->
+    <section id="tab-home" class="panel active">
+      <h2 id="patientHeading"></h2>
+      <p class="sub" id="patientSub"></p>
+
+      <div class="stat-row">
+        <div class="stat-card">
+          <p class="stat-label">Today's progress</p>
+          <p class="stat-value" id="statProgress">0%</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Current streak</p>
+          <p class="stat-value" id="statStreak">9 days</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Refill due</p>
+          <p class="stat-value danger" id="statRefill">–</p>
+        </div>
+      </div>
+
+      <p class="section-label">Today's schedule</p>
+      <div class="card list" id="scheduleList"></div>
+    </section>
+
+    <!-- MEDICINES -->
+    <section id="tab-meds" class="panel">
+      <div class="row-between">
+        <div>
+          <h2>Medicines</h2>
+          <p class="sub" id="medCount"></p>
+        </div>
+        <button class="btn-primary" id="addMedBtn">+ Add medicine</button>
+      </div>
+
+      <form id="medForm" class="card form hidden">
+        <label>Medicine name</label>
+        <input type="text" id="medName" placeholder="e.g. Amlodipine" required />
+
+        <div class="grid2">
+          <div>
+            <label>Dosage</label>
+            <input type="text" id="medDosage" placeholder="5mg" />
+          </div>
+          <div>
+            <label>Quantity in stock</label>
+            <input type="number" id="medQty" value="30" />
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label>Frequency</label>
+            <select id="medFreq">
+              <option>Once daily</option>
+              <option>Twice daily</option>
+              <option>Thrice daily</option>
+              <option>Weekly</option>
+            </select>
+          </div>
+          <div>
+            <label>Reminder time</label>
+            <input type="time" id="medTime" value="14:00" />
+          </div>
+        </div>
+
+        <label>Reminder mode</label>
+        <div class="mode-picker" id="modePicker">
+          <button type="button" class="mode-btn active" data-mode="call">📞 Phone call</button>
+          <button type="button" class="mode-btn" data-mode="sms">💬 SMS</button>
+          <button type="button" class="mode-btn" data-mode="app">🔔 App alert</button>
+        </div>
+
+        <button type="submit" class="btn-primary full">Save medicine</button>
+      </form>
+
+      <div class="card list" id="medList"></div>
+    </section>
+
+    <!-- INSIGHTS -->
+    <section id="tab-insights" class="panel">
+      <h2>Adherence insights</h2>
+      <p class="sub">Green means on time, amber means late, coral means missed</p>
+
+      <div class="card">
+        <div class="calendar-grid" id="calendarGrid"></div>
+        <div class="legend">
+          <span><i class="dot ok"></i> On time</span>
+          <span><i class="dot late"></i> Late</span>
+          <span><i class="dot miss"></i> Missed</span>
+        </div>
+      </div>
+
+      <div class="card insight-note">
+        ↻ Evening dose is almost always on time. Afternoon dose is missed or late most often — mostly on weekdays.
+      </div>
+
+      <p class="section-label">Escalation flow for a missed dose</p>
+      <div class="escalation-row">
+        <div class="esc-step">
+          <p class="esc-time">2:00pm</p>
+          <p class="esc-desc">Reminder call, patient presses 2</p>
+        </div>
+        <div class="esc-step warn">
+          <p class="esc-time">2:00–3:00pm</p>
+          <p class="esc-desc">Marked "not taken", 1hr wait window opens</p>
+        </div>
+        <div class="esc-step">
+          <p class="esc-time">3:00pm</p>
+          <p class="esc-desc">Automatic follow-up call</p>
+        </div>
+        <div class="esc-step danger">
+          <p class="esc-time">If still no</p>
+          <p class="esc-desc">Caretaker notified, marked missed</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOCKER -->
+    <section id="tab-locker" class="panel">
+      <div class="row-between">
+        <div>
+          <h2>Health locker</h2>
+          <p class="sub">Reports are scanned and sorted automatically</p>
+        </div>
+        <button class="btn-primary" id="uploadBtn">⬆ Upload</button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*,application/pdf" class="hidden" />
+
+      <div class="card tip">
+        💬 Got a report on WhatsApp? Save the photo/PDF, then upload it here — it gets read and sorted automatically.
+      </div>
+
+      <div class="cat-grid" id="catGrid"></div>
+
+      <p class="section-label">Recently added</p>
+      <div class="card list" id="reportList"></div>
+    </section>
+  </div>
+
+  <!-- CALL SIMULATION MODAL -->
+  <div id="callModal" class="modal-overlay hidden">
+    <div class="modal">
+      <button class="modal-close" id="closeCallModal">✕</button>
+      <p class="modal-icon">📞</p>
+      <p class="modal-title">MedReach reminder</p>
+      <p class="modal-text" id="callModalText"></p>
+      <div class="keypad">
+        <button class="key key-yes" id="press1">1</button>
+        <button class="key key-no" id="press2">2</button>
+      </div>
+      <p class="modal-result" id="callResult"></p>
+      <button class="btn-secondary" id="callDone" disabled>Done</button>
+    </div>
+  </div>
+
+  <!-- UPLOAD / OCR MODAL -->
+  <div id="uploadModal" class="modal-overlay hidden">
+    <div class="modal">
+      <button class="modal-close" id="closeUploadModal">✕</button>
+      <p class="modal-title">Reading report…</p>
+      <p class="sub" id="ocrStatus">Starting…</p>
+      <div class="progress-bar"><div class="progress-fill" id="ocrProgress"></div></div>
+      <div id="ocrResult" class="hidden">
+        <p class="modal-result" id="ocrResultText"></p>
+        <button class="btn-primary full" id="ocrConfirm">Add to locker</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tesseract.js — runs OCR entirely in the browser, no server needed -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
